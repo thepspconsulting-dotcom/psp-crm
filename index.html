@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSP CRM - Parth Sarathi Partners</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #333; }
+.hidden { display: none !important; }
+
+/* Auth */
+#auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+.auth-box { background: white; border-radius: 16px; padding: 40px; width: 400px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.auth-logo { text-align: center; margin-bottom: 30px; }
+.auth-logo h1 { color: #0f3460; font-size: 28px; font-weight: 700; }
+.auth-logo p { color: #666; font-size: 14px; margin-top: 5px; }
+.auth-tabs { display: flex; gap: 10px; margin-bottom: 25px; }
+.auth-tab { flex: 1; padding: 10px; border: 2px solid #e0e0e0; background: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #666; transition: all 0.2s; }
+.auth-tab.active { background: #0f3460; border-color: #0f3460; color: white; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+.form-group input, .form-group select { width: 100%; padding: 10px 14px; border: 2px solid #e8e8e8; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; outline: none; }
+.form-group input:focus, .form-group select:focus { border-color: #0f3460; }
+.btn-primary { width: 100%; padding: 12px; background: #0f3460; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+.btn-primary:hover { background: #16213e; }
+.error-msg { background: #fff3f3; border: 1px solid #ffcccc; color: #c0392b; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 15px; }
+.success-msg { background: #f0fff0; border: 1px solid #b3f0b3; color: #27ae60; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 15px; }
+
+/* App Layout */
+#app { display: none; min-height: 100vh; }
+.sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 240px; background: #1a1a2e; color: white; z-index: 100; transition: transform 0.3s; overflow-y: auto; }
+.sidebar-logo { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-logo h2 { font-size: 18px; font-weight: 700; color: #e94560; }
+.sidebar-logo p { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+.nav-section { padding: 15px 10px 5px; }
+.nav-section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.4); padding: 0 10px; margin-bottom: 5px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; cursor: pointer; transition: background 0.2s; font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 2px; }
+.nav-item:hover, .nav-item.active { background: rgba(233,69,96,0.2); color: white; }
+.nav-item .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+.main-content { margin-left: 240px; padding: 24px; min-height: 100vh; }
+.topbar { background: white; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.topbar h1 { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.user-badge { background: #f0f2f5; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; color: #333; }
+.btn-logout { padding: 8px 16px; background: #e94560; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+
+/* Dashboard */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.stat-card .stat-icon { font-size: 28px; margin-bottom: 8px; }
+.stat-card .stat-num { font-size: 28px; font-weight: 700; color: #1a1a2e; }
+.stat-card .stat-label { font-size: 12px; color: #888; margin-top: 4px; }
+.stat-card.blue { border-left: 4px solid #3498db; }
+.stat-card.green { border-left: 4px solid #27ae60; }
+.stat-card.orange { border-left: 4px solid #f39c12; }
+.stat-card.red { border-left: 4px solid #e74c3c; }
+
+/* Tables */
+.card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-header h3 { font-size: 16px; font-weight: 700; color: #1a1a2e; }
+.btn-sm { padding: 7px 14px; background: #0f3460; color: white; border: none; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-sm:hover { background: #16213e; }
+.btn-danger-sm { padding: 5px 10px; background: #e74c3c; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; }
+.btn-edit-sm { padding: 5px 10px; background: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; }
+table { width: 100%; border-collapse: collapse; }
+th { background: #f8f9fa; padding: 12px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #666; border-bottom: 2px solid #e8e8e8; }
+td { padding: 12px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+tr:hover td { background: #fafafa; }
+.badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-active { background: #e8f5e9; color: #27ae60; }
+.badge-pending { background: #fff3e0; color: #f39c12; }
+.badge-closed { background: #ffebee; color: #e74c3c; }
+.badge-admin { background: #e3f2fd; color: #1976d2; }
+.badge-employee { background: #f3e5f5; color: #7b1fa2; }
+.search-bar { padding: 8px 14px; border: 2px solid #e8e8e8; border-radius: 8px; font-size: 14px; outline: none; width: 220px; }
+.search-bar:focus { border-color: #0f3460; }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.modal { background: white; border-radius: 16px; padding: 30px; width: 480px; max-width: 95vw; max-height: 85vh; overflow-y: auto; }
+.modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #1a1a2e; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.btn-cancel { padding: 10px 20px; background: #f0f0f0; color: #333; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; padding: 16px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<!-- AUTH PAGE -->
+<div id="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>🏢 PSP CRM</h1>
+      <p>Parth Sarathi Partners</p>
+    </div>
+    <div id="auth-msg"></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="showLoginTab()">Login</button>
+      <button class="auth-tab" id="signup-tab-btn" onclick="showSignupTab()" style="display:none">Create Account</button>
+    </div>
+    <!-- Login Form -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password">
+      </div>
+      <button class="btn-primary" onclick="handleLogin()">Login to PSP CRM</button>
+    </div>
+    <!-- Signup Form -->
+    <div id="signup-form" class="hidden">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signup-name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="signup-email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="Min 6 characters">
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="signup-role">
+          <option value="employee">Employee</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="handleSignup()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h2>PSP CRM</h2>
+      <p>Parth Sarathi Partners</p>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Main</div>
+      <div class="nav-item active" onclick="showSection('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="showSection('customers')"><span class="nav-icon">👥</span> Customers</div>
+      <div class="nav-item" onclick="showSection('leads')"><span class="nav-icon">🎯</span> Leads</div>
+      <div class="nav-item" onclick="showSection('tasks')"><span class="nav-icon">✅</span> Tasks</div>
+      <div class="nav-item" onclick="showSection('activities')"><span class="nav-icon">📋</span> Activities</div>
+    </div>
+    <div class="nav-section" id="admin-nav" style="display:none">
+      <div class="nav-section-title">Admin</div>
+      <div class="nav-item" onclick="showSection('employees')"><span class="nav-icon">👤</span> Employees</div>
+      <div class="nav-item" onclick="showSection('reports')"><span class="nav-icon">📈</span> Reports</div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h1 id="page-title">Dashboard</h1>
+      <div class="topbar-right">
+        <div class="user-badge" id="user-badge">Loading...</div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="section-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-num" id="stat-customers">0</div><div class="stat-label">Total Customers</div></div>
+        <div class="stat-card green"><div class="stat-icon">🎯</div><div class="stat-num" id="stat-leads">0</div><div class="stat-label">Active Leads</div></div>
+        <div class="stat-card orange"><div class="stat-icon">✅</div><div class="stat-num" id="stat-tasks">0</div><div class="stat-label">Pending Tasks</div></div>
+        <div class="stat-card red"><div class="stat-icon">👤</div><div class="stat-num" id="stat-employees">0</div><div class="stat-label">Team Members</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Recent Customers</h3><button class="btn-sm" onclick="showSection('customers')">View All</button></div>
+        <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th></tr></thead>
+        <tbody id="dashboard-customers"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Recent Leads</h3><button class="btn-sm" onclick="showSection('leads')">View All</button></div>
+        <table><thead><tr><th>Name</th><th>Company</th><th>Status</th><th>Value</th></tr></thead>
+        <tbody id="dashboard-leads"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Customers -->
+    <div id="section-customers" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>Customers</h3>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input class="search-bar" type="text" placeholder="Search customers..." oninput="filterCustomers(this.value)">
+            <button class="btn-sm" onclick="openModal('customer')">+ Add Customer</button>
+          </div>
+        </div>
+        <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="customers-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Leads -->
+    <div id="section-leads" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>Leads</h3>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input class="search-bar" type="text" placeholder="Search leads..." oninput="filterLeads(this.value)">
+            <button class="btn-sm" onclick="openModal('lead')">+ Add Lead</button>
+          </div>
+        </div>
+        <table><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Status</th><th>Value</th><th>Actions</th></tr></thead>
+        <tbody id="leads-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div id="section-tasks" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>Tasks</h3>
+          <button class="btn-sm" onclick="openModal('task')">+ Add Task</button>
+        </div>
+        <table><thead><tr><th>Title</th><th>Assigned To</th><th>Due Date</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="tasks-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Activities -->
+    <div id="section-activities" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>Activity Log</h3>
+          <button class="btn-sm" onclick="openModal('activity')">+ Log Activity</button>
+        </div>
+        <table><thead><tr><th>Type</th><th>Description</th><th>Customer/Lead</th><th>Date</th><th>By</th></tr></thead>
+        <tbody id="activities-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Employees (Admin only) -->
+    <div id="section-employees" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3>Employee Management</h3>
+          <button class="btn-sm" onclick="openCreateEmployeeModal()">+ Create Employee Account</button>
+        </div>
+        <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody id="employees-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Reports (Admin only) -->
+    <div id="section-reports" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-num" id="report-customers">0</div><div class="stat-label">Total Customers</div></div>
+        <div class="stat-card green"><div class="stat-icon">🎯</div><div class="stat-num" id="report-leads">0</div><div class="stat-label">Total Leads</div></div>
+        <div class="stat-card orange"><div class="stat-icon">✅</div><div class="stat-num" id="report-tasks-done">0</div><div class="stat-label">Tasks Completed</div></div>
+        <div class="stat-card red"><div class="stat-icon">📋</div><div class="stat-num" id="report-activities">0</div><div class="stat-label">Total Activities</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Lead Status Breakdown</h3></div>
+        <div id="leads-breakdown" style="padding:10px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modals -->
+<div id="modal-customer" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="customer-modal-title">Add Customer</h2>
+    <input type="hidden" id="customer-edit-id">
+    <div class="form-group"><label>Full Name *</label><input type="text" id="c-name" placeholder="Customer name"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="c-email" placeholder="email@example.com"></div>
+    <div class="form-group"><label>Phone</label><input type="text" id="c-phone" placeholder="+91 XXXXX XXXXX"></div>
+    <div class="form-group"><label>Company</label><input type="text" id="c-company" placeholder="Company name"></div>
+    <div class="form-group"><label>Address</label><input type="text" id="c-address" placeholder="City, State"></div>
+    <div class="form-group"><label>Status</label><select id="c-status"><option value="active">Active</option><option value="pending">Pending</option><option value="closed">Closed</option></select></div>
+    <div class="form-group"><label>Notes</label><textarea id="c-notes" style="width:100%;padding:10px;border:2px solid #e8e8e8;border-radius:8px;font-size:14px;resize:vertical;height:80px" placeholder="Any notes..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('customer')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="saveCustomer()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-lead" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="lead-modal-title">Add Lead</h2>
+    <input type="hidden" id="lead-edit-id">
+    <div class="form-group"><label>Lead Name *</label><input type="text" id="l-name" placeholder="Lead name"></div>
+    <div class="form-group"><label>Company</label><input type="text" id="l-company" placeholder="Company name"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="l-email" placeholder="email@example.com"></div>
+    <div class="form-group"><label>Phone</label><input type="text" id="l-phone" placeholder="+91 XXXXX XXXXX"></div>
+    <div class="form-group"><label>Value (₹)</label><input type="number" id="l-value" placeholder="Deal value"></div>
+    <div class="form-group"><label>Status</label><select id="l-status"><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="proposal">Proposal Sent</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
+    <div class="form-group"><label>Source</label><select id="l-source"><option value="website">Website</option><option value="referral">Referral</option><option value="social">Social Media</option><option value="cold">Cold Call</option><option value="other">Other</option></select></div>
+    <div class="form-group"><label>Notes</label><textarea id="l-notes" style="width:100%;padding:10px;border:2px solid #e8e8e8;border-radius:8px;font-size:14px;resize:vertical;height:80px" placeholder="Notes about this lead..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('lead')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="saveLead()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-task" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="task-modal-title">Add Task</h2>
+    <input type="hidden" id="task-edit-id">
+    <div class="form-group"><label>Task Title *</label><input type="text" id="t-title" placeholder="Task description"></div>
+    <div class="form-group"><label>Description</label><textarea id="t-desc" style="width:100%;padding:10px;border:2px solid #e8e8e8;border-radius:8px;font-size:14px;resize:vertical;height:80px" placeholder="Task details..."></textarea></div>
+    <div class="form-group"><label>Due Date</label><input type="date" id="t-due"></div>
+    <div class="form-group"><label>Priority</label><select id="t-priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+    <div class="form-group"><label>Status</label><select id="t-status"><option value="pending">Pending</option><option value="in-progress">In Progress</option><option value="done">Done</option></select></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('task')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="saveTask()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-activity" class="modal-overlay hidden">
+  <div class="modal">
+    <h2>Log Activity</h2>
+    <div class="form-group"><label>Activity Type</label><select id="a-type"><option value="call">Phone Call</option><option value="email">Email</option><option value="meeting">Meeting</option><option value="demo">Demo</option><option value="follow-up">Follow Up</option><option value="note">Note</option></select></div>
+    <div class="form-group"><label>Description *</label><textarea id="a-desc" style="width:100%;padding:10px;border:2px solid #e8e8e8;border-radius:8px;font-size:14px;resize:vertical;height:80px" placeholder="What happened..."></textarea></div>
+    <div class="form-group"><label>Related To (Customer/Lead Name)</label><input type="text" id="a-related" placeholder="Name of customer or lead"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('activity')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="saveActivity()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-employee" class="modal-overlay hidden">
+  <div class="modal">
+    <h2>Create Employee Account</h2>
+    <div id="emp-msg"></div>
+    <div class="form-group"><label>Full Name *</label><input type="text" id="emp-name" placeholder="Employee full name"></div>
+    <div class="form-group"><label>Email Address *</label><input type="email" id="emp-email" placeholder="employee@company.com"></div>
+    <div class="form-group"><label>Password *</label><input type="password" id="emp-password" placeholder="Min 6 characters"></div>
+    <div class="form-group"><label>Role</label><select id="emp-role"><option value="employee">Employee</option><option value="admin">Admin</option></select></div>
+    <div class="form-group"><label>Department</label><input type="text" id="emp-dept" placeholder="e.g. Sales, Marketing"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('employee')">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:10px 24px" onclick="createEmployee()">Create Account</button>
+    </div>
+  </div>
+</div>
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where, orderBy, serverTimestamp, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDWLM7kX5mJb23TnMLIQHfEadswV20eYag",
+  authDomain: "psp-crm.firebaseapp.com",
+  projectId: "psp-crm",
+  storageBucket: "psp-crm.firebasestorage.app",
+  messagingSenderId: "598351853184",
+  appId: "1:598351853184:web:5b2a252cf77752ba081865",
+  measurementId: "G-BDDMCWG5FD"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+let currentUserData = null;
+let allCustomers = [];
+let allLeads = [];
+let allTasks = [];
+let allActivities = [];
+let allEmployees = [];
+
+// ====== AUTH ======
+window.showLoginTab = function() {
+  document.getElementById('login-form').classList.remove('hidden');
+  document.getElementById('signup-form').classList.add('hidden');
+  document.querySelectorAll('.auth-tab')[0].classList.add('active');
+  document.querySelectorAll('.auth-tab')[1].classList.remove('active');
+  document.getElementById('auth-msg').innerHTML = '';
+};
+
+window.showSignupTab = function() {
+  document.getElementById('login-form').classList.add('hidden');
+  document.getElementById('signup-form').classList.remove('hidden');
+  document.querySelectorAll('.auth-tab')[0].classList.remove('active');
+  document.querySelectorAll('.auth-tab')[1].classList.add('active');
+  document.getElementById('auth-msg').innerHTML = '';
+};
+
+window.handleLogin = async function() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const msgEl = document.getElementById('auth-msg');
+  if (!email || !password) { msgEl.innerHTML = '<div class="error-msg">Please fill all fields</div>'; return; }
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    msgEl.innerHTML = '';
+  } catch(e) {
+    msgEl.innerHTML = '<div class="error-msg">Invalid email or password. Please try again.</div>';
+  }
+};
+
+window.handleSignup = async function() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const role = document.getElementById('signup-role').value;
+  const msgEl = document.getElementById('auth-msg');
+  if (!name || !email || !password) { msgEl.innerHTML = '<div class="error-msg">Please fill all fields</div>'; return; }
+  if (password.length < 6) { msgEl.innerHTML = '<div class="error-msg">Password must be at least 6 characters</div>'; return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    await setDoc(doc(db, 'users', cred.user.uid), {
+      name, email, role, createdAt: serverTimestamp(), department: ''
+    });
+    msgEl.innerHTML = '<div class="success-msg">Account created! Logging in...</div>';
+  } catch(e) {
+    msgEl.innerHTML = '<div class="error-msg">Error: ' + e.message + '</div>';
+  }
+};
+
+window.handleLogout = async function() {
+  await signOut(auth);
+};
+
+// ====== AUTH STATE ======
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+    if (userDoc.exists()) {
+      currentUserData = userDoc.data();
+    } else {
+      currentUserData = { name: user.email, role: 'employee' };
+    }
+    document.getElementById('user-badge').textContent = (currentUserData.name || user.email) + ' (' + (currentUserData.role || 'employee') + ')';
+    if (currentUserData.role === 'admin') {
+      document.getElementById('admin-nav').style.display = 'block';
+      document.getElementById('signup-tab-btn').style.display = 'block';
+    }
+    document.getElementById('auth-page').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadDashboard();
+  } else {
+    currentUser = null;
+    currentUserData = null;
+    document.getElementById('auth-page').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+});
+
+// ====== NAVIGATION ======
+window.showSection = function(name) {
+  const sections = ['dashboard','customers','leads','tasks','activities','employees','reports'];
+  sections.forEach(s => {
+    const el = document.getElementById('section-' + s);
+    if (el) el.classList.add('hidden');
+  });
+  document.getElementById('section-' + name).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const titles = { dashboard:'Dashboard', customers:'Customers', leads:'Leads', tasks:'Tasks', activities:'Activities', employees:'Employee Management', reports:'Reports' };
+  document.getElementById('page-title').textContent = titles[name] || name;
+  if (name === 'customers') loadCustomers();
+  else if (name === 'leads') loadLeads();
+  else if (name === 'tasks') loadTasks();
+  else if (name === 'activities') loadActivities();
+  else if (name === 'employees') loadEmployees();
+  else if (name === 'reports') loadReports();
+  else loadDashboard();
+};
+
+// ====== HELPERS ======
+function formatDate(ts) {
+  if (!ts) return '-';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString('en-IN');
+}
+function statusBadge(s) {
+  const map = { active:'badge-active', pending:'badge-pending', closed:'badge-closed', won:'badge-active', lost:'badge-closed', new:'badge-pending', contacted:'badge-pending', qualified:'badge-active', proposal:'badge-pending', 'in-progress':'badge-pending', done:'badge-active', pending:'badge-pending' };
+  return '<span class="badge ' + (map[s]||'badge-pending') + '">' + s + '</span>';
+}
+
+// ====== DASHBOARD ======
+async function loadDashboard() {
+  const [cSnap, lSnap, tSnap, eSnap] = await Promise.all([
+    getDocs(collection(db,'customers')),
+    getDocs(collection(db,'leads')),
+    getDocs(collection(db,'tasks')),
+    getDocs(collection(db,'users'))
+  ]);
+  document.getElementById('stat-customers').textContent = cSnap.size;
+  document.getElementById('stat-leads').textContent = lSnap.size;
+  document.getElementById('stat-tasks').textContent = tSnap.docs.filter(d=>d.data().status==='pending').length;
+  document.getElementById('stat-employees').textContent = eSnap.size;
+  
+  const custRows = cSnap.docs.slice(0,5).map(d => {
+    const c = d.data();
+    return '<tr><td>' + (c.name||'-') + '</td><td>' + (c.email||'-') + '</td><td>' + (c.phone||'-') + '</td><td>' + statusBadge(c.status||'active') + '</td></tr>';
+  }).join('');
+  document.getElementById('dashboard-customers').innerHTML = custRows || '<tr><td colspan="4" style="text-align:center;color:#888;padding:20px">No customers yet</td></tr>';
+  
+  const leadRows = lSnap.docs.slice(0,5).map(d => {
+    const l = d.data();
+    return '<tr><td>' + (l.name||'-') + '</td><td>' + (l.company||'-') + '</td><td>' + statusBadge(l.status||'new') + '</td><td>₹' + (l.value||0).toLocaleString('en-IN') + '</td></tr>';
+  }).join('');
+  document.getElementById('dashboard-leads').innerHTML = leadRows || '<tr><td colspan="4" style="text-align:center;color:#888;padding:20px">No leads yet</td></tr>';
+}
+
+// ====== CUSTOMERS ======
+async function loadCustomers() {
+  const snap = await getDocs(collection(db,'customers'));
+  allCustomers = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  renderCustomers(allCustomers);
+}
+function renderCustomers(list) {
+  document.getElementById('customers-table').innerHTML = list.length ? list.map(c => 
+    '<tr><td>' + (c.name||'-') + '</td><td>' + (c.email||'-') + '</td><td>' + (c.phone||'-') + '</td><td>' + (c.company||'-') + '</td><td>' + statusBadge(c.status||'active') + '</td><td><button class="btn-edit-sm" onclick="editCustomer(\''+c.id+'\')">Edit</button> <button class="btn-danger-sm" onclick="deleteItem(\'customers\',\''+c.id+'\',loadCustomers)">Del</button></td></tr>'
+  ).join('') : '<tr><td colspan="6" style="text-align:center;color:#888;padding:20px">No customers found</td></tr>';
+}
+window.filterCustomers = function(val) {
+  const f = val.toLowerCase();
+  renderCustomers(allCustomers.filter(c => (c.name+c.email+c.company+c.phone).toLowerCase().includes(f)));
+};
+window.openModal = function(type) {
+  if (type==='customer') { document.getElementById('customer-edit-id').value=''; document.getElementById('customer-modal-title').textContent='Add Customer'; ['c-name','c-email','c-phone','c-company','c-address','c-notes'].forEach(id => document.getElementById(id).value=''); document.getElementById('c-status').value='active'; }
+  if (type==='lead') { document.getElementById('lead-edit-id').value=''; document.getElementById('lead-modal-title').textContent='Add Lead'; ['l-name','l-company','l-email','l-phone','l-notes'].forEach(id => document.getElementById(id).value=''); document.getElementById('l-value').value='0'; document.getElementById('l-status').value='new'; document.getElementById('l-source').value='website'; }
+  if (type==='task') { document.getElementById('task-edit-id').value=''; document.getElementById('task-modal-title').textContent='Add Task'; ['t-title','t-desc'].forEach(id => document.getElementById(id).value=''); document.getElementById('t-due').value=''; document.getElementById('t-priority').value='medium'; document.getElementById('t-status').value='pending'; }
+  if (type==='activity') { ['a-desc','a-related'].forEach(id => document.getElementById(id).value=''); document.getElementById('a-type').value='call'; }
+  document.getElementById('modal-'+type).classList.remove('hidden');
+};
+window.closeModal = function(type) { document.getElementById('modal-'+type).classList.add('hidden'); };
+window.saveCustomer = async function() {
+  const editId = document.getElementById('customer-edit-id').value;
+  const data = { name: document.getElementById('c-name').value.trim(), email: document.getElementById('c-email').value.trim(), phone: document.getElementById('c-phone').value.trim(), company: document.getElementById('c-company').value.trim(), address: document.getElementById('c-address').value.trim(), status: document.getElementById('c-status').value, notes: document.getElementById('c-notes').value.trim(), updatedAt: serverTimestamp() };
+  if (!data.name) { alert('Name is required'); return; }
+  if (editId) { await updateDoc(doc(db,'customers',editId), data); } else { data.createdAt = serverTimestamp(); data.createdBy = currentUser.uid; await addDoc(collection(db,'customers'), data); }
+  closeModal('customer'); loadCustomers(); loadDashboard();
+};
+window.editCustomer = function(id) {
+  const c = allCustomers.find(x=>x.id===id);
+  if (!c) return;
+  document.getElementById('customer-edit-id').value = id;
+  document.getElementById('customer-modal-title').textContent = 'Edit Customer';
+  document.getElementById('c-name').value = c.name||'';
+  document.getElementById('c-email').value = c.email||'';
+  document.getElementById('c-phone').value = c.phone||'';
+  document.getElementById('c-company').value = c.company||'';
+  document.getElementById('c-address').value = c.address||'';
+  document.getElementById('c-status').value = c.status||'active';
+  document.getElementById('c-notes').value = c.notes||'';
+  document.getElementById('modal-customer').classList.remove('hidden');
+};
+
+// ====== LEADS ======
+async function loadLeads() {
+  const snap = await getDocs(collection(db,'leads'));
+  allLeads = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  renderLeads(allLeads);
+}
+function renderLeads(list) {
+  document.getElementById('leads-table').innerHTML = list.length ? list.map(l =>
+    '<tr><td>' + (l.name||'-') + '</td><td>' + (l.company||'-') + '</td><td>' + (l.email||'-') + '</td><td>' + statusBadge(l.status||'new') + '</td><td>₹' + (l.value||0).toLocaleString('en-IN') + '</td><td><button class="btn-edit-sm" onclick="editLead(\''+l.id+'\')">Edit</button> <button class="btn-danger-sm" onclick="deleteItem(\'leads\',\''+l.id+'\',loadLeads)">Del</button></td></tr>'
+  ).join('') : '<tr><td colspan="6" style="text-align:center;color:#888;padding:20px">No leads found</td></tr>';
+}
+window.filterLeads = function(val) {
+  const f = val.toLowerCase();
+  renderLeads(allLeads.filter(l => (l.name+l.company+l.email).toLowerCase().includes(f)));
+};
+window.saveLead = async function() {
+  const editId = document.getElementById('lead-edit-id').value;
+  const data = { name: document.getElementById('l-name').value.trim(), company: document.getElementById('l-company').value.trim(), email: document.getElementById('l-email').value.trim(), phone: document.getElementById('l-phone').value.trim(), value: parseFloat(document.getElementById('l-value').value)||0, status: document.getElementById('l-status').value, source: document.getElementById('l-source').value, notes: document.getElementById('l-notes').value.trim(), updatedAt: serverTimestamp() };
+  if (!data.name) { alert('Name is required'); return; }
+  if (editId) { await updateDoc(doc(db,'leads',editId), data); } else { data.createdAt = serverTimestamp(); data.createdBy = currentUser.uid; await addDoc(collection(db,'leads'), data); }
+  closeModal('lead'); loadLeads(); loadDashboard();
+};
+window.editLead = function(id) {
+  const l = allLeads.find(x=>x.id===id);
+  if (!l) return;
+  document.getElementById('lead-edit-id').value = id;
+  document.getElementById('lead-modal-title').textContent = 'Edit Lead';
+  ['l-name','l-company','l-email','l-phone','l-notes'].forEach(fid => { const f = fid.split('-')[1]; document.getElementById(fid).value = l[f]||''; });
+  document.getElementById('l-value').value = l.value||0;
+  document.getElementById('l-status').value = l.status||'new';
+  document.getElementById('l-source').value = l.source||'website';
+  document.getElementById('modal-lead').classList.remove('hidden');
+};
+
+// ====== TASKS ======
+async function loadTasks() {
+  const snap = await getDocs(collection(db,'tasks'));
+  allTasks = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  document.getElementById('tasks-table').innerHTML = allTasks.length ? allTasks.map(t =>
+    '<tr><td>' + (t.title||'-') + '</td><td>' + (t.assignedTo||currentUserData.name||'-') + '</td><td>' + (t.dueDate||'-') + '</td><td><span class="badge ' + (t.priority==='high'?'badge-closed':t.priority==='medium'?'badge-pending':'badge-active') + '">' + (t.priority||'medium') + '</span></td><td>' + statusBadge(t.status||'pending') + '</td><td><button class="btn-edit-sm" onclick="editTask(\''+t.id+'\')">Edit</button> <button class="btn-danger-sm" onclick="deleteItem(\'tasks\',\''+t.id+'\',loadTasks)">Del</button></td></tr>'
+  ).join('') : '<tr><td colspan="6" style="text-align:center;color:#888;padding:20px">No tasks found</td></tr>';
+}
+window.saveTask = async function() {
+  const editId = document.getElementById('task-edit-id').value;
+  const data = { title: document.getElementById('t-title').value.trim(), description: document.getElementById('t-desc').value.trim(), dueDate: document.getElementById('t-due').value, priority: document.getElementById('t-priority').value, status: document.getElementById('t-status').value, assignedTo: currentUserData.name||currentUser.email, updatedAt: serverTimestamp() };
+  if (!data.title) { alert('Title is required'); return; }
+  if (editId) { await updateDoc(doc(db,'tasks',editId), data); } else { data.createdAt = serverTimestamp(); data.createdBy = currentUser.uid; await addDoc(collection(db,'tasks'), data); }
+  closeModal('task'); loadTasks();
+};
+window.editTask = function(id) {
+  const t = allTasks.find(x=>x.id===id);
+  if (!t) return;
+  document.getElementById('task-edit-id').value = id;
+  document.getElementById('task-modal-title').textContent = 'Edit Task';
+  document.getElementById('t-title').value = t.title||'';
+  document.getElementById('t-desc').value = t.description||'';
+  document.getElementById('t-due').value = t.dueDate||'';
+  document.getElementById('t-priority').value = t.priority||'medium';
+  document.getElementById('t-status').value = t.status||'pending';
+  document.getElementById('modal-task').classList.remove('hidden');
+};
+
+// ====== ACTIVITIES ======
+async function loadActivities() {
+  const snap = await getDocs(collection(db,'activities'));
+  allActivities = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  document.getElementById('activities-table').innerHTML = allActivities.length ? allActivities.map(a =>
+    '<tr><td><span class="badge badge-pending">' + (a.type||'note') + '</span></td><td>' + (a.description||'-') + '</td><td>' + (a.relatedTo||'-') + '</td><td>' + formatDate(a.createdAt) + '</td><td>' + (a.createdByName||'-') + '</td></tr>'
+  ).join('') : '<tr><td colspan="5" style="text-align:center;color:#888;padding:20px">No activities logged</td></tr>';
+}
+window.saveActivity = async function() {
+  const data = { type: document.getElementById('a-type').value, description: document.getElementById('a-desc').value.trim(), relatedTo: document.getElementById('a-related').value.trim(), createdAt: serverTimestamp(), createdBy: currentUser.uid, createdByName: currentUserData.name||currentUser.email };
+  if (!data.description) { alert('Description is required'); return; }
+  await addDoc(collection(db,'activities'), data);
+  closeModal('activity'); loadActivities();
+};
+
+// ====== EMPLOYEES (Admin) ======
+async function loadEmployees() {
+  const snap = await getDocs(collection(db,'users'));
+  allEmployees = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  document.getElementById('employees-table').innerHTML = allEmployees.length ? allEmployees.map(e =>
+    '<tr><td>' + (e.name||'-') + '</td><td>' + (e.email||'-') + '</td><td><span class="badge ' + (e.role==='admin'?'badge-admin':'badge-employee') + '">' + (e.role||'employee') + '</span></td><td>' + formatDate(e.createdAt) + '</td><td>' + (e.id!==currentUser.uid?'<button class="btn-danger-sm" onclick="deleteItem(\'users\',\''+e.id+'\',loadEmployees)">Remove</button>':'<span style="color:#888;font-size:12px">You</span>') + '</td></tr>'
+  ).join('') : '<tr><td colspan="5" style="text-align:center;color:#888;padding:20px">No employees found</td></tr>';
+}
+window.openCreateEmployeeModal = function() {
+  ['emp-name','emp-email','emp-password','emp-dept'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('emp-role').value='employee';
+  document.getElementById('emp-msg').innerHTML='';
+  document.getElementById('modal-employee').classList.remove('hidden');
+};
+window.createEmployee = async function() {
+  const name = document.getElementById('emp-name').value.trim();
+  const email = document.getElementById('emp-email').value.trim();
+  const password = document.getElementById('emp-password').value;
+  const role = document.getElementById('emp-role').value;
+  const dept = document.getElementById('emp-dept').value.trim();
+  const msgEl = document.getElementById('emp-msg');
+  if (!name || !email || !password) { msgEl.innerHTML='<div class="error-msg">Please fill all required fields</div>'; return; }
+  if (password.length < 6) { msgEl.innerHTML='<div class="error-msg">Password must be at least 6 characters</div>'; return; }
+  try {
+    // Create a secondary auth instance to avoid logging out current admin
+    const tempApp = initializeApp(firebaseConfig, 'tempApp-' + Date.now());
+    const tempAuth = getAuth(tempApp);
+    const cred = await createUserWithEmailAndPassword(tempAuth, email, password);
+    await setDoc(doc(db, 'users', cred.user.uid), { name, email, role, department: dept, createdAt: serverTimestamp(), createdBy: currentUser.uid });
+    await signOut(tempAuth);
+    msgEl.innerHTML='<div class="success-msg">Employee account created successfully!</div>';
+    setTimeout(() => { closeModal('employee'); loadEmployees(); }, 1500);
+  } catch(e) {
+    msgEl.innerHTML='<div class="error-msg">Error: ' + e.message + '</div>';
+  }
+};
+
+// ====== REPORTS ======
+async function loadReports() {
+  const [cSnap, lSnap, tSnap, aSnap] = await Promise.all([
+    getDocs(collection(db,'customers')),
+    getDocs(collection(db,'leads')),
+    getDocs(collection(db,'tasks')),
+    getDocs(collection(db,'activities'))
+  ]);
+  document.getElementById('report-customers').textContent = cSnap.size;
+  document.getElementById('report-leads').textContent = lSnap.size;
+  document.getElementById('report-tasks-done').textContent = tSnap.docs.filter(d=>d.data().status==='done').length;
+  document.getElementById('report-activities').textContent = aSnap.size;
+  
+  const statusCount = {};
+  lSnap.docs.forEach(d => { const s = d.data().status||'new'; statusCount[s] = (statusCount[s]||0)+1; });
+  const total = lSnap.size || 1;
+  document.getElementById('leads-breakdown').innerHTML = Object.entries(statusCount).map(([s,c]) =>
+    '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:14px;text-transform:capitalize">' + s + '</span><span style="font-size:14px;font-weight:700">' + c + '</span></div><div style="background:#e8e8e8;border-radius:4px;height:8px"><div style="background:#0f3460;width:' + Math.round(c/total*100) + '%;height:8px;border-radius:4px"></div></div></div>'
+  ).join('') || '<p style="color:#888">No leads data</p>';
+}
+
+// ====== DELETE ======
+window.deleteItem = async function(col, id, reload) {
+  if (!confirm('Delete this item? This cannot be undone.')) return;
+  await deleteDoc(doc(db, col, id));
+  reload();
+};
+
+</script>
+</body>
+</html>
